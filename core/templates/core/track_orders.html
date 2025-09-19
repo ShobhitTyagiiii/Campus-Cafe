@@ -1,0 +1,70 @@
+{% extends 'core/counter_base.html' %}
+
+{% block title %}Track Orders{% endblock %}
+
+{% block content %}
+<h2 class="text-3xl font-bold text-gray-800 mb-6">Track Customer Orders</h2>
+
+<div class="space-y-6">
+    {% for order in orders %}
+    <div class="bg-white p-6 rounded-lg shadow-md border-l-4 
+        {% if order.status == 'Pending' %}border-yellow-400
+        {% elif order.status == 'Preparing' %}border-blue-500
+        {% else %}border-green-500{% endif %}">
+        
+        <div class="flex justify-between items-start">
+            <div>
+                <h3 class="text-xl font-bold text-gray-900">Order #{{ order.id }}</h3>
+                <p class="text-gray-600">Customer: <span class="font-semibold">{{ order.customer_name }}</span></p>
+                <p class="text-gray-600">Enrollment No: <span class="font-semibold">{{ order.enrollment_number }}</span></p>
+                <p class="text-sm text-gray-500">Placed at: {{ order.created_at|date:"g:i A, d M Y" }}</p>
+            </div>
+            <div class="text-right">
+                <p class="text-2xl font-bold text-gray-900">₹{{ order.total_amount|floatformat:2 }}</p>
+                <span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full 
+                    {% if order.status == 'Pending' %}bg-yellow-100 text-yellow-800
+                    {% elif order.status == 'Preparing' %}bg-blue-100 text-blue-800
+                    {% else %}bg-green-100 text-green-800{% endif %}">
+                    {{ order.status }}
+                </span>
+            </div>
+        </div>
+
+        <div class="border-t my-4"></div>
+
+        <ul class="space-y-1">
+            {% for item in order.items.all %}
+            <li class="flex justify-between text-gray-700">
+                <span>{{ item.quantity }} x {{ item.food_item.name }}</span>
+                <span>₹{{ item.food_item.price }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+        
+        <div class="flex justify-end space-x-3 mt-4">
+            {% if order.status == 'Pending' %}
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="order_id" value="{{ order.id }}">
+                <input type="hidden" name="new_status" value="Preparing">
+                <button type="submit" class="bg-blue-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-blue-600 transition">Mark as Preparing</button>
+            </form>
+            {% endif %}
+            
+            {% if order.status != 'Completed' %}
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="order_id" value="{{ order.id }}">
+                <input type="hidden" name="new_status" value="Completed">
+                <button type="submit" class="bg-green-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-green-600 transition">Mark as Completed</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+    {% empty %}
+    <div class="bg-white p-8 rounded-lg shadow-md text-center">
+        <p class="text-xl text-gray-600">No orders have been placed yet.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

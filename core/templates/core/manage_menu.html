@@ -1,0 +1,46 @@
+{% extends 'core/counter_base.html' %}
+
+{% block title %}Manage Menu{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h2 class="text-3xl font-bold text-gray-800">Manage Food Items</h2>
+    <a href="{% url 'add_item' %}" class="bg-green-500 text-white font-bold py-2 px-4 rounded-full hover:bg-green-600 transition">
+        + Add New Item
+    </a>
+</div>
+
+<div class="bg-white rounded-lg shadow overflow-x-auto">
+    <table class="min-w-full">
+        <thead class="bg-gray-200">
+            <tr>
+                <th class="py-3 px-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Image</th>
+                <th class="py-3 px-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                <th class="py-3 px-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price</th>
+                <th class="py-3 px-6 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Stock</th>
+                <th class="py-3 px-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+            {% for item in food_items %}
+            <tr>
+                <td class="py-4 px-6"><img src="{{ item.image.url }}" alt="{{ item.name }}" class="h-12 w-12 rounded-full object-cover"></td>
+                <td class="py-4 px-6 text-sm font-medium text-gray-900">{{ item.name }}</td>
+                <td class="py-4 px-6 text-sm text-gray-500">₹{{ item.price }}</td>
+                <td class="py-4 px-6 text-center text-sm font-semibold {% if item.quantity <= 5 %}text-red-600{% else %}text-gray-900{% endif %}">
+                    {{ item.quantity }}
+                </td>
+                <td class="py-4 px-6 text-sm font-medium space-x-4">
+                    <a href="{% url 'edit_item' item.id %}" class="text-indigo-600 hover:text-indigo-900">Edit</a>
+                    <a href="{% url 'delete_item' item.id %}" class="text-red-600 hover:text-red-900">Delete</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="text-center py-8 text-gray-500">No food items have been added yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

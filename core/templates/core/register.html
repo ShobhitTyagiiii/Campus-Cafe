@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register New Staff | Campus Cafe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Poppins', sans-serif;
+            background-image: url('https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=2047&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="flex items-center justify-center min-h-screen bg-black/60 py-12">
+        <div class="w-full max-w-md bg-white/90 backdrop-blur-sm p-8 rounded-2xl shadow-2xl">
+            
+            <a href="{% url 'menu' %}" class="block text-4xl font-extrabold text-center text-red-600 mb-6">CampusCafe</a>
+            <h2 class="text-xl font-bold text-center text-gray-700 mb-6">Create New Staff Account</h2>
+            
+            <div id="notification-container" class="fixed top-4 right-4 z-50 space-y-2">
+                {% if form.errors %}
+                    {% for field, errors in form.errors.items %}
+                        {% for error in errors %}
+                            <div class="notification-popup bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg shadow-lg" role="alert">
+                                <span class="block sm:inline">{{ error }}</span>
+                            </div>
+                        {% endfor %}
+                    {% endfor %}
+                {% endif %}
+            </div>
+            
+            <form method="post" class="space-y-4">
+                {% csrf_token %}
+                
+                <div>
+                    <label class="block text-gray-700 font-bold mb-2">{{ form.username.label }}</label>
+                    {{ form.username }}
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 font-bold mb-2">{{ form.security_key.label }}</label>
+                    {{ form.security_key }}
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 font-bold mb-2">{{ form.password1.label }}</label>
+                    {{ form.password1 }}
+                </div>
+            
+                <div>
+                    <label class="block text-gray-700 font-bold mb-2">{{ form.password2.label }}</label>
+                    {{ form.password2 }}
+                </div>
+            
+                <div class="pt-4 flex items-center justify-between">
+                    <a href="{% url 'login' %}" class="inline-block align-baseline font-bold text-sm text-red-500 hover:text-red-700">
+                        Back to Login
+                    </a>
+                    <button class="bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-6 rounded-lg focus:outline-none focus:shadow-outline transition-colors text-lg" type="submit">
+                        Create Account
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script>
+        const notifications = document.querySelectorAll('.notification-popup');
+        notifications.forEach(notification => {
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                setTimeout(() => { notification.remove(); }, 500);
+            }, 5000);
+        });
+    </script>
+</body>
+</html>

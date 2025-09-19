@@ -1,0 +1,104 @@
+{% extends 'core/counter_base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<h2 class="text-3xl font-bold text-gray-800 mb-6">Dashboard Overview</h2>
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div class="bg-white p-6 rounded-lg shadow">
+        <h3 class="text-lg font-semibold text-gray-500">Today's Sales</h3>
+        <p class="text-3xl font-bold text-gray-900 mt-2">₹{{ todays_sales|floatformat:2 }}</p>
+    </div>
+    <div class="bg-white p-6 rounded-lg shadow">
+        <h3 class="text-lg font-semibold text-gray-500">Total Orders Today</h3>
+        <p class="text-3xl font-bold text-gray-900 mt-2">{{ total_orders_today }}</p>
+    </div>
+    <div class="bg-white p-6 rounded-lg shadow">
+        <h3 class="text-lg font-semibold text-gray-500">Active Menu Items</h3>
+        <p class="text-3xl font-bold text-gray-900 mt-2">{{ total_items }}</p>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-5 gap-8 mt-8">
+    <div class="lg:col-span-3 bg-white p-6 rounded-lg shadow">
+        <h3 class="text-xl font-semibold text-gray-700">Sales (Last 7 Days)</h3>
+        <div class="relative h-80 mt-4">
+            <canvas id="salesChart"></canvas>
+        </div>
+    </div>
+
+    <div class="lg:col-span-2 bg-white p-6 rounded-lg shadow">
+        <h3 class="text-xl font-semibold text-gray-700">Sales by Category</h3>
+        <div class="relative h-80 mt-4">
+            <canvas id="categoryPieChart"></canvas>
+        </div>
+    </div>
+</div>
+
+{{ sales_labels|json_script:"sales-labels" }}
+{{ sales_data|json_script:"sales-data" }}
+{{ pie_chart_labels|json_script:"pie-chart-labels" }}
+{{ pie_chart_data|json_script:"pie-chart-data" }}
+
+<script>
+    // --- Sales Line Chart ---
+    const salesLabels = JSON.parse(document.getElementById('sales-labels').textContent);
+    const salesData = JSON.parse(document.getElementById('sales-data').textContent);
+    
+    const salesCtx = document.getElementById('salesChart').getContext('2d');
+    const salesChart = new Chart(salesCtx, {
+        type: 'line',
+        data: {
+            labels: salesLabels,
+            datasets: [{
+                label: 'Sales (₹)',
+                data: salesData,
+                borderColor: 'rgba(239, 68, 68, 1)',
+                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                borderWidth: 3,
+                tension: 0.3,
+                fill: true,
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            },
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+
+    // --- Category Pie Chart ---
+    const pieLabels = JSON.parse(document.getElementById('pie-chart-labels').textContent);
+    const pieData = JSON.parse(document.getElementById('pie-chart-data').textContent);
+
+    const pieCtx = document.getElementById('categoryPieChart').getContext('2d');
+    const categoryPieChart = new Chart(pieCtx, {
+        type: 'pie',
+        data: {
+            labels: pieLabels,
+            datasets: [{
+                label: 'Sales by Category',
+                data: pieData,
+                backgroundColor: [
+                    'rgba(239, 68, 68, 0.8)',
+                    'rgba(59, 130, 246, 0.8)',
+                    'rgba(245, 158, 11, 0.8)',
+                    'rgba(16, 185, 129, 0.8)',
+                    'rgba(139, 92, 246, 0.8)',
+                ],
+                borderColor: 'rgba(255, 255, 255, 1)',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Cart | Campus Cafe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+    <header class="bg-white shadow-sm">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+            <a href="{% url 'menu' %}" class="text-3xl font-extrabold text-red-600">CampusCafe</a>
+            <a href="{% url 'menu' %}" class="text-gray-700 font-medium hover:text-red-600 transition duration-150 flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" /></svg>
+                Back to Menu
+            </a>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <h1 class="text-4xl font-extrabold text-gray-900 mb-8">Your Shopping Cart</h1>
+
+        {% if not cart_items %}
+            <div class="bg-white p-12 rounded-2xl shadow-lg text-center">
+                <p class="text-2xl font-semibold text-gray-700">Your cart is empty.</p>
+                <a href="{% url 'menu' %}" class="mt-6 inline-block bg-red-500 text-white font-bold py-3 px-8 rounded-full hover:bg-red-600 transition text-lg">
+                    Start Ordering
+                </a>
+            </div>
+        {% else %}
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="py-4 px-6 text-left font-semibold text-gray-600 uppercase text-sm">Item</th>
+                                <th class="py-4 px-6 text-center font-semibold text-gray-600 uppercase text-sm">Quantity</th>
+                                <th class="py-4 px-6 text-right font-semibold text-gray-600 uppercase text-sm">Price</th>
+                                <th class="py-4 px-6 text-right font-semibold text-gray-600 uppercase text-sm">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            {% for cart_item in cart_items %}
+                            <tr>
+                                <td class="py-4 px-6 flex items-center space-x-4">
+                                    <img src="{{ cart_item.item.image.url }}" alt="{{ cart_item.item.name }}" class="h-20 w-20 rounded-lg object-cover">
+                                    <div>
+                                        <p class="font-semibold text-gray-900 text-lg">{{ cart_item.item.name }}</p>
+                                        <a href="{% url 'remove_from_cart' cart_item.item.id %}" class="text-sm text-red-500 hover:text-red-700 font-medium">Remove</a>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-6 text-center">
+                                    <div class="flex items-center justify-center space-x-3">
+                                        <a href="{% url 'decrease_cart_item' cart_item.item.id %}" class="px-3 py-1 border rounded-md hover:bg-gray-100 font-bold">-</a>
+                                        <span class="text-gray-900 font-semibold text-lg">{{ cart_item.quantity }}</span>
+                                        <a href="{% url 'increase_cart_item' cart_item.item.id %}" class="px-3 py-1 border rounded-md hover:bg-gray-100 font-bold">+</a>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-6 text-right text-gray-600 text-lg">₹{{ cart_item.item.price }}</td>
+                                <td class="py-4 px-6 text-right font-bold text-gray-900 text-lg">₹{{ cart_item.subtotal }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="p-6 border-t bg-gray-50">
+                    <form method="POST" action="{% url 'checkout' %}">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <label for="customer_name" class="block text-gray-700 font-bold mb-2">Your Name</label>
+                            <input type="text" id="customer_name" name="customer_name" required placeholder="Enter your full name to place the order" class="shadow-sm appearance-none border rounded-lg w-full md:w-1/2 py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-red-500">
+                        </div>
+                        <div class="mb-4">
+                            <label for="enrollment_number" class="block text-gray-700 font-bold mb-2">Your Enrollment Number</label>
+                            <input type="text" id="enrollment_number" name="enrollment_number" placeholder="e.g., 21103001" class="shadow-sm appearance-none border rounded-lg w-full md:w-1/2 py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-red-500">
+                        </div>
+                    
+                        <div class="flex flex-col sm:flex-row justify-end items-center mt-6">
+                            <span class="text-2xl font-extrabold text-gray-900 mb-4 sm:mb-0 sm:mr-6">Total: ₹{{ total_price }}</span>
+                            <button type="submit" class="w-full sm:w-auto bg-green-500 text-white font-bold py-3 px-10 rounded-full hover:bg-green-600 transition text-lg">
+                                Place Order
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        {% endif %}
+    </main>
+</body>
+</html>
